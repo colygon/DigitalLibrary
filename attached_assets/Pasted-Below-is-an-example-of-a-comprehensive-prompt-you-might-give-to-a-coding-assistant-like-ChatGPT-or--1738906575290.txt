@@ -1,0 +1,117 @@
+Below is an example of a comprehensive prompt you might give to a coding assistant (like ChatGPT or GitHub Copilot) to build a functional website inspired by (i.e., a “clone” of) Luma (lu.ma). Feel free to adjust the level of detail depending on your specific requirements and the stack you plan to use.
+
+Prompt
+
+Project Overview:
+I want to build a web application that closely mirrors the core functionality, user flow, and aesthetic of lu.ma. The final application should allow users to:
+	1.	Create and host events (both in-person and virtual).
+	2.	Sell or distribute tickets (both free and paid).
+	3.	Manage attendees, send updates/reminders, and track engagement.
+	4.	Offer landing pages for each event with shareable links.
+	5.	Integrate with external services (e.g., Zoom or Google Meet) for virtual events.
+	6.	Provide a user-friendly dashboard for event organizers with analytics (ticket sales, RSVP counts, etc.).
+	7.	Provide a seamless attendee experience on event pages.
+
+Tech Stack Preference (Feel free to adjust as needed):
+	•	Frontend: React (or Next.js if SSR is desired) with Tailwind CSS or a similar utility-based CSS framework.
+	•	Backend: Node.js with Express or a framework like NestJS.
+	•	Database: PostgreSQL or MongoDB (depending on preference).
+	•	Authentication: JSON Web Tokens (JWT) and OAuth integrations for Google, Facebook, etc.
+	•	Payments: Stripe or PayPal integration for paid events.
+	•	Hosting: Could be on Vercel (for frontend) and Heroku or AWS (for backend and database).
+
+Key Features & Requirements:
+	1.	User Authentication & Profiles
+	•	Sign up, sign in, and password reset functionality.
+	•	Support OAuth logins (Google, Facebook, etc.) for convenience.
+	•	A profile page where users can set up personal details, customize event branding, connect payment accounts, etc.
+	2.	Event Creation & Management
+	•	A form or wizard interface for creating new events:
+	•	Event title, description, date, location (physical or virtual), cover image/banner.
+	•	Ticket details: free tickets, paid tickets, or donation-based.
+	•	Ticket quantity limits, early bird pricing, or discount codes.
+	•	Ability to create recurring or multiple-session events.
+	•	Integration with a video conferencing API (e.g., Zoom or Google Meet).
+	•	Event “dashboard” for hosts to manage RSVPs, check ticket purchases, and handle refunds or cancellations.
+	3.	Event Landing Page
+	•	Publicly accessible page for each event with a unique URL.
+	•	Showcase the event’s information: date, location, speaker/host details, images, agenda.
+	•	“Register” or “RSVP” button that leads to a checkout or sign-up flow.
+	•	Responsive design so it looks good on mobile, tablet, and desktop.
+	4.	Ticketing & Payments
+	•	Integrate Stripe or PayPal for payment processing.
+	•	Allow event creators to set ticket prices, track sales, and view transaction history.
+	•	Email confirmation with ticket/QR code for attendees.
+	•	Optional donation feature in place of a fixed ticket price.
+	5.	Attendee Management & Communications
+	•	Dashboard list of attendees (and their ticket status).
+	•	Send event updates/reminders (email or SMS, if desired) directly from the platform.
+	•	Automated reminder emails 24 hours and 1 hour before the event start time.
+	•	Option to export attendee data as CSV.
+	6.	Analytics & Reporting
+	•	Display total registrations, total revenue (for paid events), no-shows vs. check-ins, etc.
+	•	Provide basic graphs or charts for trends in ticket sales and registrations over time.
+	•	Integrate with Google Analytics or a similar analytics platform for comprehensive tracking of event page visits.
+	7.	Design & UI/UX
+	•	Clean, modern, and responsive design, reminiscent of lu.ma’s minimalist style.
+	•	Emphasize ease of use for both event hosts and attendees.
+	•	Incorporate consistent branding, typography, and intuitive navigation.
+	8.	Scalability & Security
+	•	Handle potentially high traffic for popular events without significant downtime.
+	•	Implement secure payment handling and data storage following best practices.
+	•	Use HTTPS (SSL/TLS) for all pages, especially for payment transactions.
+	9.	Optional Enhancements
+	•	Community or group feature allowing hosts to build communities and let followers know about upcoming events.
+	•	Custom subdomains (e.g., events.mydomain.com/your-event).
+	•	Embedded widgets so users can showcase upcoming events on external websites.
+	•	Integrations with calendars (Google, Outlook, iCal) for easy “Add to Calendar” functionality.
+
+Instructions & Approach:
+	1.	Project Setup
+	•	Scaffold a new Next.js (or React) application.
+	•	Install Tailwind CSS (or your preferred CSS framework).
+	•	Initialize a Node.js/Express (or NestJS) backend.
+	•	Connect to a PostgreSQL or MongoDB database.
+	2.	Database Schema (Example Outline)
+	•	User: id, name, email, passwordHash, oauthProvider, oauthId, createdAt, updatedAt
+	•	Event: id, userId, title, description, coverImage, startDate, endDate, location, createdAt, updatedAt
+	•	Ticket: id, eventId, ticketType, price, quantityAvailable, quantitySold, createdAt, updatedAt
+	•	Order: id, userId, eventId, ticketId, amountPaid, paymentStatus, createdAt, updatedAt
+	•	Attendee: id, orderId, eventId, userId, checkInStatus, createdAt, updatedAt
+	3.	Authentication
+	•	Implement JWT-based auth for session management or use NextAuth (if using Next.js).
+	•	Secure routes for creating and editing events to authorized users only.
+	•	Provide a public API for fetching event details, with controlled access for sensitive data.
+	4.	Payments Integration
+	•	Use Stripe’s SDK or a PayPal REST API for ticket transactions.
+	•	After successful payment, create an Order in the database and update Attendee records.
+	•	Send confirmation emails (use a service like SendGrid or Amazon SES).
+	5.	Frontend Development
+	•	Homepage: Minimal marketing text, examples of upcoming or featured events, sign up/log in links.
+	•	Dashboard: Lists user’s events, with buttons to create a new event or edit existing events.
+	•	Event Creation/Edit: Form wizard with multiple steps (basic info, tickets, payments).
+	•	Event Page: Public-facing page with RSVP/purchase functionality.
+	•	Checkout Flow: Payment flow for attendees to enter card details (Stripe Checkout or a custom form).
+	6.	Testing & Deployment
+	•	Write unit tests for backend routes and crucial business logic.
+	•	Write simple end-to-end tests for the main user flows (event creation, ticket purchase, etc.).
+	•	Deploy the frontend (Next.js) on Vercel or Netlify.
+	•	Deploy the backend (Node/Express) on Heroku, AWS, or Render.
+	•	Ensure environment variables (API keys, database credentials) are securely stored and accessed.
+	7.	Stretch Goals
+	•	Real-time dashboards using WebSockets or polling for live attendee counts.
+	•	Refine the design with animations, transitions, and a well-documented style guide.
+	•	Integrate social media sharing for event pages.
+	•	Allow event organizers to host multiple “sessions” within a single event, each with its own schedule.
+
+Success Criteria:
+	•	A fully functioning platform where a user can sign up, create an event, set up ticketing, and share a link to collect RSVPs or ticket sales.
+	•	Attendees can view the event page, register or purchase tickets, receive confirmation, and check in on the day of the event.
+	•	Event organizers can see metrics such as ticket sales, attendee list, and revenue.
+
+Please provide:
+	•	All necessary code files (frontend and backend) in a single repository or a mono-repo structure.
+	•	Detailed instructions on how to run and deploy the application locally and in a production environment.
+	•	Documentation describing code organization, database schema, and environment variables needed.
+
+Feel free to adapt or expand this prompt based on any unique needs you have—such as advanced analytics, community-building features, or specialized branding and design requirements. The more detailed your prompt, the easier it is for the AI assistant (or any developer) to build exactly what you envision.
