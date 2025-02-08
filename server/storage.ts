@@ -1,89 +1,84 @@
-import createMemoryStore from "memorystore";
-import session from "express-session";
 import type { Event, InsertEvent, Ticket, InsertTicket, User, InsertUser } from "@shared/schema";
+import { users, events, tickets } from "@shared/schema";
+import { db } from "./db";
+import { eq, and } from "drizzle-orm";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
+import { pool } from "./db";
 
-const MemoryStore = createMemoryStore(session);
+const PostgresSessionStore = connectPg(session);
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
-  
+
   getEvents(): Promise<Event[]>;
   getEvent(id: number): Promise<Event | undefined>;
   createEvent(event: InsertEvent & { userId: number }): Promise<Event>;
-  
+
   getTicket(eventId: number, userId: number): Promise<Ticket | undefined>;
   createTicket(ticket: InsertTicket & { eventId: number, userId: number }): Promise<Ticket>;
-  
+
   sessionStore: session.SessionStore;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private events: Map<number, Event>;
-  private tickets: Map<string, Ticket>;
-  private currentUserId: number;
-  private currentEventId: number;
-  private currentTicketId: number;
+export class DatabaseStorage implements IStorage {
   public sessionStore: session.SessionStore;
 
   constructor() {
-    this.users = new Map();
-    this.events = new Map();
-    this.tickets = new Map();
-    this.currentUserId = 1;
-    this.currentEventId = 1;
-    this.currentTicketId = 1;
-    this.sessionStore = new MemoryStore({
-      checkPeriod: 86400000,
+    this.sessionStore = new PostgresSessionStore({
+      pool,
+      createTableIfMissing: true,
     });
   }
 
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentUserId++;
-    const user = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
   }
 
   async getEvents(): Promise<Event[]> {
-    return Array.from(this.events.values());
+    return await db.select().from(events);
   }
 
   async getEvent(id: number): Promise<Event | undefined> {
-    return this.events.get(id);
+    const [event] = await db.select().from(events).where(eq(events.id, id));
+    return event;
   }
 
   async createEvent(event: InsertEvent & { userId: number }): Promise<Event> {
-    const id = this.currentEventId++;
-    const newEvent = { ...event, id };
-    this.events.set(id, newEvent);
+    const [newEvent] = await db.insert(events).values(event).returning();
     return newEvent;
   }
 
   async getTicket(eventId: number, userId: number): Promise<Ticket | undefined> {
-    const key = `${eventId}-${userId}`;
-    return this.tickets.get(key);
+    const [ticket] = await db
+      .select()
+      .from(tickets)
+      .where(
+        and(
+          eq(tickets.eventId, eventId),
+          eq(tickets.userId, userId)
+        )
+      );
+    return ticket;
   }
 
-  async createTicket(ticket: InsertTicket & { eventId: number, userId: number }): Promise<Ticket> {
-    const id = this.currentTicketId++;
-    const key = `${ticket.eventId}-${ticket.userId}`;
-    const newTicket = { ...ticket, id };
-    this.tickets.set(key, newTicket);
+  async createTicket(ticket: InsertTicket & { eventId: number; userId: number }): Promise<Ticket> {
+    const [newTicket] = await db.insert(tickets).values(ticket).returning();
     return newTicket;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
