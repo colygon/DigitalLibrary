@@ -20,11 +20,11 @@ export interface IStorage {
   getTicket(eventId: number, userId: number): Promise<Ticket | undefined>;
   createTicket(ticket: InsertTicket & { eventId: number, userId: number }): Promise<Ticket>;
 
-  sessionStore: session.SessionStore;
+  sessionStore: session.Store;
 }
 
 export class DatabaseStorage implements IStorage {
-  public sessionStore: session.SessionStore;
+  public sessionStore: session.Store;
 
   constructor() {
     this.sessionStore = new PostgresSessionStore({

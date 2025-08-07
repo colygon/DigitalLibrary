@@ -82,7 +82,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
                 <MapPin className="h-5 w-5" />
                 <span>{event.isVirtual ? "Virtual Event" : event.location}</span>
               </div>
-              {event.maxAttendees > 0 && (
+              {event.maxAttendees && event.maxAttendees > 0 && (
                 <div className="flex items-center gap-2">
                   <Users className="h-5 w-5" />
                   <span>{event.maxAttendees} max attendees</span>

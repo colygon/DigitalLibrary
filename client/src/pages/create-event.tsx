@@ -9,6 +9,11 @@ import { Switch } from "@/components/ui/switch";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertEventSchema, InsertEvent } from "@shared/schema";
+
+type CreateEventForm = Omit<InsertEvent, 'startDate' | 'endDate'> & {
+  startDate: string;
+  endDate: string;
+};
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -18,7 +23,7 @@ export default function CreateEvent() {
   const { toast } = useToast();
   const [_, setLocation] = useLocation();
 
-  const form = useForm<InsertEvent>({
+  const form = useForm<CreateEventForm>({
     defaultValues: {
       title: "",
       description: "",
@@ -33,7 +38,7 @@ export default function CreateEvent() {
   });
 
   const createEventMutation = useMutation({
-    mutationFn: async (data: InsertEvent) => {
+    mutationFn: async (data: CreateEventForm) => {
       const res = await apiRequest("POST", "/api/events", data);
       return await res.json();
     },

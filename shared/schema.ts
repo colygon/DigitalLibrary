@@ -47,6 +47,9 @@ export const insertEventSchema = createInsertSchema(events).pick({
   isVirtual: true,
   maxAttendees: true,
   imageUrl: true
+}).extend({
+  startDate: z.string().transform((val) => new Date(val)),
+  endDate: z.string().transform((val) => new Date(val)),
 });
 
 export const insertTicketSchema = createInsertSchema(tickets).pick({
